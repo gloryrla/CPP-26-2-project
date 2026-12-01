@@ -447,8 +447,9 @@ void drawBattle(Pocketmon &me, Pocketmon &enemy, const string &msg, bool typing,
     enemy.printArt(&enemy == hidden);
     me.printArt(&me == hidden);
     cout << me.getName() << "  ";
-    cout << "Level. " << enemy.getLevel() << endl;
+    cout << "Level. " << me.getLevel() << endl;
     me.printHpBar();
+    me.printExpBar();
 
     string shown = msg; // 메시지 박스에서 처음 그릴 글자
 

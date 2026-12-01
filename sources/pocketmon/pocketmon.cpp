@@ -120,6 +120,18 @@ void Pocketmon::printHpBar() {
 }
 
 
+// 경험치 바: 다음 레벨까지 필요한 경험치(level * 10) 대비 현재 exp
+void Pocketmon::printExpBar() {
+    int width = 20;
+    int need = level * 10;
+    int filled = exp * width / need;
+
+    cout << "EXP[\033[34m";
+    for (int i = 0; i < width; i++)
+        cout << (i < filled ? "█" : "░");
+    cout << "\033[0m] " << exp << "/" << need << endl;
+}
+
 void Pocketmon::printSkills() {
     for(int i = 0; i < skills.size(); i++) {
         cout << i + 1 << ". " << skills[i].name << " 위력: " << skills[i].power << endl;
