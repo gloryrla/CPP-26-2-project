@@ -32,7 +32,8 @@ public:
     void printSkills();
     vector<Skill> getSkills();
     int getHp();
-    bool DemagePocketmon(Skill skill, bool flag);
+    int calcDamage(Skill skill) { return skill.power + level; } // 공격자 레벨 비례
+    void takeDamage(int amount);
     string getName();
     bool tryCatch();
     bool gainExp(int amount);

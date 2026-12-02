@@ -71,13 +71,13 @@ Pocketmon::Pocketmon() : Pocketmon(rand() % 151 + 1) {
 // 2. id를 받는 생성자: 실제 초기화 로직을 한 곳에서만 관리
 Pocketmon::Pocketmon(int id) {
     this->id = id;          // <-- 멤버 변수 id에 저장 (필수!)
+    level = 1; // maxHp 계산 전에 초기화
     maxHp = 100 + level * 5;
     crrHp = maxHp;
     name = NAMES[id - 1];   // 배열은 0부터라서 -1
     Type type = TYPES[id - 1]; // 이 포켓몬의 타입
     skills.push_back(TYPE_SKILLS[type][0]);
     skills.push_back(TYPE_SKILLS[type][1]);
-    level = 1;
     exp = 0;
     ifstream fin("../pocketmonImages/" + to_string(id) + "_" + name + ".txt");
     string line;
@@ -134,7 +134,7 @@ void Pocketmon::printExpBar() {
 
 void Pocketmon::printSkills() {
     for(int i = 0; i < skills.size(); i++) {
-        cout << i + 1 << ". " << skills[i].name << " 위력: " << skills[i].power << endl;
+        cout << i + 1 << ". " << skills[i].name << endl;
     }
 }
 
@@ -146,16 +146,10 @@ int Pocketmon::getHp() {
     return crrHp;
 }
 
-bool Pocketmon::DemagePocketmon(Skill skill, bool flag) {
-    // 출력은 배틀 화면(drawBattle)이 담당, 여기선 HP만 깎는다
-    crrHp -= skill.power + level;
-
-    if (crrHp <= 0) {
-        crrHp = 0;
-        flag = false;
-    }
-
-    return flag;
+// 출력은 배틀 화면(drawBattle)이 담당, 여기선 HP만 깎는다
+void Pocketmon::takeDamage(int amount) {
+    crrHp -= amount;
+    if (crrHp < 0) crrHp = 0;
 }
 
 string Pocketmon::getName() {

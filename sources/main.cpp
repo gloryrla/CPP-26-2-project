@@ -324,7 +324,7 @@ void show(Pocketmon &p1, Pocketmon &toPocketmon, const string &msg)
 
 // 공격 한 번: 기술 선언 → 피격 깜빡임 → HP가 줄어듦 → 결과
 // 맞은 쪽이 아직 살아있으면 true
-bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, Pocketmon &target)
+bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, int damage, Pocketmon &target)
 {
     string msg = who + "의 " + s.name + "!";
     show(p1, toPocketmon, msg);
@@ -337,14 +337,15 @@ bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, P
         pause(80);
     }
 
-    for (int left = s.power; left > 0 && target.getHp() > 0; left -= 2) // HP를 2씩 나눠 깎기
+    int before = target.getHp();
+    for (int left = damage; left > 0 && target.getHp() > 0; left -= 2) // HP를 2씩 나눠 깎기
     {
-        target.DemagePocketmon({s.name, min(2, left)}, true);
+        target.takeDamage(min(2, left));
         drawBattle(p1, toPocketmon, msg);
         pause(40);
     }
 
-    show(p1, toPocketmon, target.getName() + "에게 " + to_string(s.power) + " 데미지!");
+    show(p1, toPocketmon, target.getName() + "에게 " + to_string(before - target.getHp()) + " 데미지!");
     return target.getHp() > 0;
 }
 
@@ -397,7 +398,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
                 continue; // 잘못된 번호면 메뉴로
 
             // 내 턴
-            if (!attack(p1, toPocketmon, p1.getName(), skills[idx], toPocketmon))
+            if (!attack(p1, toPocketmon, p1.getName(), skills[idx], p1.calcDamage(skills[idx]), toPocketmon))
             {
                 show(p1, toPocketmon, "야생의 " + toPocketmon.getName() + "을(를) 쓰러트렸다!");
                 return;
@@ -406,7 +407,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             // 적 턴: 적 자신의 스킬 중 하나
             vector<Skill> enemySkills = toPocketmon.getSkills();
             Skill s = enemySkills[rand() % enemySkills.size()];
-            if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, p1))
+            if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, toPocketmon.calcDamage(s), p1))
             {
                 show(p1, toPocketmon, p1.getName() + "이(가) 쓰러졌다...");
                 return;
