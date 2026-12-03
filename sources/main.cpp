@@ -401,6 +401,13 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             if (!attack(p1, toPocketmon, p1.getName(), skills[idx], p1.calcDamage(skills[idx]), toPocketmon))
             {
                 show(p1, toPocketmon, "야생의 " + toPocketmon.getName() + "을(를) 쓰러트렸다!");
+
+                // 상대 레벨이 나보다 높을수록 경험치를 더 준다
+                int gained = max(1, 10 + (toPocketmon.getLevel() - p1.getLevel()) * 3);
+                bool leveledUp = p1.gainExp(gained);
+                show(p1, toPocketmon, p1.getName() + "은(는) 경험치 " + to_string(gained) + "을 얻었다!");
+                if (leveledUp)
+                    show(p1, toPocketmon, p1.getName() + "의 레벨이 " + to_string(p1.getLevel()) + "(으)로 올랐다!");
                 return;
             }
 
