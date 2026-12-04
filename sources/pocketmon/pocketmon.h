@@ -5,6 +5,7 @@
 using namespace std;
 
 struct Skill { string name; int power; };
+const int MAX_LEVEL = 50;
 
 class Pocketmon {
 private:

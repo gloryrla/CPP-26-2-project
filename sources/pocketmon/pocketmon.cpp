@@ -1,6 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <algorithm>
 #include "pocketmon.h"
 using namespace std;
 
@@ -72,7 +73,7 @@ Pocketmon::Pocketmon() : Pocketmon(rand() % 151 + 1) {
 Pocketmon::Pocketmon(int id) {
     this->id = id;          // <-- 멤버 변수 id에 저장 (필수!)
     level = 1; // maxHp 계산 전에 초기화
-    maxHp = 100 + level * 5;
+    maxHp = 100 + level * 10;
     crrHp = maxHp;
     name = NAMES[id - 1];   // 배열은 0부터라서 -1
     Type type = TYPES[id - 1]; // 이 포켓몬의 타입
@@ -122,6 +123,10 @@ void Pocketmon::printHpBar() {
 
 // 경험치 바: 다음 레벨까지 필요한 경험치(level * 10) 대비 현재 exp
 void Pocketmon::printExpBar() {
+    if (level >= MAX_LEVEL) {
+        cout << "EXP[MAX]" << endl;
+        return;
+    }
     int width = 20;
     int need = level * 10;
     int filled = exp * width / need;
@@ -164,17 +169,18 @@ bool Pocketmon::tryCatch() {
 
 }
 
-//경험치를 얻고 레벨업 했는지 t/f 반환
+//경험치를 얻고 레벨업 했는지 t/f 반환 (한 번에 여러 레벨 가능, 최대 MAX_LEVEL)
 bool Pocketmon::gainExp(int amount) {
+    int before = level;
     exp += amount;
-    //레밸업 안했다면 
-    if (exp < level * 10) return false;
-    // 레밸업 했다면 
-    exp -= level * 10; // 레밸 업 후 남은 경험치 추가
-    level++; // 레밸업
-    maxHp += 10; // 최대최력 추가 
-    crrHp = maxHp;
-    return true;
+    while (level < MAX_LEVEL && exp >= level * 10) {
+        exp -= level * 10; // 레밸 업 후 남은 경험치
+        level++;
+        maxHp += 10; // 최대체력 추가
+        crrHp = maxHp;
+    }
+    if (level == MAX_LEVEL) exp = 0; // 만렙이면 경험치 안 쌓임
+    return level > before;
 }
 
 int Pocketmon::getLevel() {
@@ -182,11 +188,14 @@ int Pocketmon::getLevel() {
 }
 
 void Pocketmon::setLevel(int amount) {
-    level = amount;
-    // 랜덤 값이 0보다 작으면 1로 초기화
-    if (amount < 0) {
+    // 1 ~ MAX_LEVEL 범위로 제한
+    if (amount < 1) {
         level = 1;
+    } else if (amount > MAX_LEVEL) {
+        level = MAX_LEVEL;
+    } else {
+        level = amount;
     }
+    maxHp = 100 + level * 10; // 레벨에 맞춰 체력 재계산
+    crrHp = maxHp;
 }
-
-
