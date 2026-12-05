@@ -12,20 +12,23 @@ const int mapY = 5;
 const int ROAD = 0;
 const int WALL = 1;
 const int GRASS = 2;
+const int HEAL = 3;
 
 // ANSI 색상 코드 상수
 const string RESET = "\033[0m";
 
 // 픽셀 타일: 글자 하나 = 픽셀 하나 (색은 pixelColor 참고), 한 칸은 8x8 픽셀
 const int TILE_SIZE = 8;
-// 맵 값(ROAD, WALL, GRASS)을 그대로 인덱스로 사용
-const string TILES[3][TILE_SIZE] = {
+// 맵 값(ROAD, WALL, GRASS, HEAL)을 그대로 인덱스로 사용
+const string TILES[4][TILE_SIZE] = {
     {"pppppppp", "ppppppsp", "pspppppp", "pppppppp", // 길
      "ppppsppp", "pppppppp", "ppsppppp", "pppppppp"},
     {"ddDDDDdd", "dDGLLGDd", "DGLLGGGD", "DGLGGGGD", // 나무(벽)
      "DGGGGGGD", "dDGGGGDd", "ddDTTDdd", "dddTTddd"},
     {"gggggggg", "gbgggbgg", "gblgbblg", "gggggggg", // 풀숲
-     "gggbgggg", "glbbgbgg", "ggggbblg", "gggggggg"}};
+     "gggbgggg", "glbbgbgg", "ggggbblg", "gggggggg"},
+    {"WWWWWWWW", "WWWRRWWW", "WWWRRWWW", "WRRRRRRW", // 회복소
+     "WRRRRRRW", "WWWRRWWW", "WWWRRWWW", "WWWWWWWW"}};
 // 플레이어: 공백은 투명 (밑에 깔린 타일이 보임)
 const string PLAYER_TILE[TILE_SIZE] = {
     "  RRRR  ", " RRRRRR ", " KkkkkK ", " kKkkKk ",
@@ -90,10 +93,10 @@ int main()
 {
 
     // v1.map은 2찬원 배열 백터로 표현
-    //  0 = 길, 1 = 벽, 2 = 포켓몬 등장하는 풀숲
+    //  0 = 길, 1 = 벽, 2 = 포켓몬 등장하는 풀숲, 3 = 회복소
     vector<vector<int>> map = {
         {1, 1, 1, 1, 1, 1, 1, 1},
-        {1, 0, 0, 2, 2, 2, 0, 1},
+        {1, 0, 0, 2, 2, 2, 3, 1},
         {1, 0, 0, 2, 2, 2, 0, 1},
         {1, 0, 0, 0, 0, 0, 0, 1},
         {1, 2, 2, 0, 0, 1, 1, 1},
@@ -486,6 +489,13 @@ void drawBattle(Pocketmon &me, Pocketmon &enemy, const string &msg, bool typing,
 
 void checkGrass(User &user, vector<vector<int>> map, int px, int py)
 {
+    if (map[py][px] == HEAL)
+    {
+        for (Pocketmon &p : user.getPocketmons()) // 참조(&)여야 원본이 회복됨
+            p.heal();
+        cout << "포켓몬이 모두 회복되었다!" << endl;
+    }
+
     // 이동 후 풀숲 판정 예시
     if (map[py][px] == GRASS)
     {

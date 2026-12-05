@@ -22,6 +22,7 @@ public:
     void printHpBar();
     void printExpBar();
     int getExp() { return exp; }
+    void heal() { crrHp = maxHp; }
     // hide면 그림 대신 같은 줄 수만큼 빈 줄 (화면 배치가 안 흔들리게)
     void printArt(bool hide = false) {
         if (!hide) { cout << art; return; }
