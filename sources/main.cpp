@@ -11,7 +11,7 @@ const int mapY = 5;
 
 const int ROAD = 0;
 const int WALL = 1;
-const int GRASS = 2;
+const int GRASS_TILE = 2;
 const int HEAL = 3;
 
 // ANSI 색상 코드 상수
@@ -19,7 +19,7 @@ const string RESET = "\033[0m";
 
 // 픽셀 타일: 글자 하나 = 픽셀 하나 (색은 pixelColor 참고), 한 칸은 8x8 픽셀
 const int TILE_SIZE = 8;
-// 맵 값(ROAD, WALL, GRASS, HEAL)을 그대로 인덱스로 사용
+// 맵 값(ROAD, WALL, GRASS_TILE, HEAL)을 그대로 인덱스로 사용
 const string TILES[4][TILE_SIZE] = {
     {"pppppppp", "ppppppsp", "pspppppp", "pppppppp", // 길
      "ppppsppp", "pppppppp", "ppsppppp", "pppppppp"},
@@ -327,7 +327,7 @@ void show(Pocketmon &p1, Pocketmon &toPocketmon, const string &msg)
 
 // 공격 한 번: 기술 선언 → 피격 깜빡임 → HP가 줄어듦 → 결과
 // 맞은 쪽이 아직 살아있으면 true
-bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, int damage, Pocketmon &target)
+bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, int damage, Pocketmon &target, float eff)
 {
     string msg = who + "의 " + s.name + "!";
     show(p1, toPocketmon, msg);
@@ -349,6 +349,8 @@ bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, i
     }
 
     show(p1, toPocketmon, target.getName() + "에게 " + to_string(before - target.getHp()) + " 데미지!");
+    if (eff > 1) show(p1, toPocketmon, "효과가 굉장했다!");
+    else if (eff < 1) show(p1, toPocketmon, "효과가 별로인 듯하다...");
     return target.getHp() > 0;
 }
 
@@ -401,7 +403,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
                 continue; // 잘못된 번호면 메뉴로
 
             // 내 턴
-            if (!attack(p1, toPocketmon, p1.getName(), skills[idx], p1.calcDamage(skills[idx]), toPocketmon))
+            if (!attack(p1, toPocketmon, p1.getName(), skills[idx], p1.calcDamage(skills[idx], toPocketmon), toPocketmon, p1.effect(toPocketmon)))
             {
                 show(p1, toPocketmon, "야생의 " + toPocketmon.getName() + "을(를) 쓰러트렸다!");
 
@@ -417,7 +419,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             // 적 턴: 적 자신의 스킬 중 하나
             vector<Skill> enemySkills = toPocketmon.getSkills();
             Skill s = enemySkills[rand() % enemySkills.size()];
-            if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, toPocketmon.calcDamage(s), p1))
+            if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, toPocketmon.calcDamage(s, p1), p1, toPocketmon.effect(p1)))
             {
                 show(p1, toPocketmon, p1.getName() + "이(가) 쓰러졌다...");
                 return;
@@ -452,12 +454,12 @@ void drawBattle(Pocketmon &me, Pocketmon &enemy, const string &msg, bool typing,
         line += "─";
 
     cout << "\033[2J\033[3J\033[H"; // 화면 + 스크롤 기록 지우고 커서를 맨 위로
-    cout << enemy.getName() << "  ";
+    cout << enemy.getName() << " [" << enemy.typeName() << "]  ";
     cout << "Level. " << enemy.getLevel() << endl;
     enemy.printHpBar();
     enemy.printArt(&enemy == hidden);
     me.printArt(&me == hidden);
-    cout << me.getName() << "  ";
+    cout << me.getName() << " [" << me.typeName() << "]  ";
     cout << "Level. " << me.getLevel() << endl;
     me.printHpBar();
     me.printExpBar();
@@ -497,7 +499,7 @@ void checkGrass(User &user, vector<vector<int>> map, int px, int py)
     }
 
     // 이동 후 풀숲 판정 예시
-    if (map[py][px] == GRASS)
+    if (map[py][px] == GRASS_TILE)
     {
         if (rand() % 100 < 100)
         { // 30% 확률로 야생 포켓몬 등장

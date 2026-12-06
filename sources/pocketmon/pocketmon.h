@@ -4,12 +4,14 @@
 #include <vector>
 using namespace std;
 
+enum Type { NORMAL, FIRE, WATER, GRASS, ELECTRIC, ICE, FIGHTING, POISON, GROUND, PSYCHIC, BUG, ROCK, GHOST, DRAGON };
 struct Skill { string name; int power; };
 const int MAX_LEVEL = 50;
 
 class Pocketmon {
 private:
     int id;
+    Type type;
     int maxHp;
     int crrHp;
     int level;
@@ -34,9 +36,11 @@ public:
     void printSkills();
     vector<Skill> getSkills();
     int getHp();
-    int calcDamage(Skill skill) { return skill.power + level; } // 공격자 레벨 비례
+    float effect(const Pocketmon& target) const; // 타입 상성 배율 (2 / 1 / 0.5)
+    int calcDamage(Skill skill, const Pocketmon& target) { return (skill.power + level) * effect(target); } // 공격자 레벨 비례 x 상성
     void takeDamage(int amount);
     string getName();
+    string typeName();
     bool tryCatch();
     bool gainExp(int amount);
     int getLevel();

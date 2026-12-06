@@ -24,9 +24,6 @@ const string NAMES[151] = {
     "뮤"
 };
 
-// 포켓몬 타입 종류 및 타입 인덱싱
-enum Type { NORMAL, FIRE, WATER, GRASS, ELECTRIC, ICE, FIGHTING, POISON, GROUND, PSYCHIC, BUG, ROCK, GHOST, DRAGON };
-
 // NAMES와  TYPES 같은 인덱싱 해서 포켓몬 별 타입 지정
 const Type TYPES[151] = {
     GRASS,GRASS,GRASS,FIRE,FIRE,FIRE,WATER,WATER,WATER,BUG,
@@ -65,6 +62,30 @@ const Skill TYPE_SKILLS[][2] = {
     {{"용의분노", 15}, {"역린", 25}}, //드래곤
 };
 
+// 상성 배열: {공격, 방어} = 효과가 굉장. 반대 방향이면 효과가 별로(0.5)
+const struct { Type atk, def; } STRONG[] = {
+    {FIRE,GRASS},{FIRE,BUG},{FIRE,ICE},
+    {WATER,FIRE},{WATER,GROUND},{WATER,ROCK},
+    {GRASS,WATER},{GRASS,GROUND},{GRASS,ROCK},
+    {ELECTRIC,WATER},
+    {ICE,GRASS},{ICE,GROUND},{ICE,DRAGON},
+    {FIGHTING,NORMAL},{FIGHTING,ICE},{FIGHTING,ROCK},
+    {GROUND,FIRE},{GROUND,ELECTRIC},{GROUND,POISON},{GROUND,ROCK},
+    {PSYCHIC,FIGHTING},{PSYCHIC,POISON},
+    {BUG,GRASS},{BUG,PSYCHIC},
+    {ROCK,FIRE},{ROCK,ICE},{ROCK,BUG},
+    {GHOST,GHOST},{GHOST,PSYCHIC},
+    {DRAGON,DRAGON},
+};
+
+float Pocketmon::effect(const Pocketmon& t) const {
+    for (auto& s : STRONG) {
+        if (s.atk == type && s.def == t.type) return 2;
+        if (s.atk == t.type && s.def == type) return 0.5;
+    }
+    return 1;
+}
+
 // 1. 기본 생성자: 랜덤 id를 뽑아서 아래 생성자를 호출
 Pocketmon::Pocketmon() : Pocketmon(rand() % 151 + 1) {
 }
@@ -76,7 +97,7 @@ Pocketmon::Pocketmon(int id) {
     maxHp = 100 + level * 10;
     crrHp = maxHp;
     name = NAMES[id - 1];   // 배열은 0부터라서 -1
-    Type type = TYPES[id - 1]; // 이 포켓몬의 타입
+    type = TYPES[id - 1]; // 이 포켓몬의 타입
     skills.push_back(TYPE_SKILLS[type][0]);
     skills.push_back(TYPE_SKILLS[type][1]);
     exp = 0;
@@ -91,7 +112,7 @@ Pocketmon::Pocketmon(int id) {
 
 
 void Pocketmon::printPocketInfo() {
-    cout << name << endl;
+    cout << name << " [" << typeName() << "]" << endl;
     printHpBar();
     cout << art;
 }
@@ -155,6 +176,11 @@ int Pocketmon::getHp() {
 void Pocketmon::takeDamage(int amount) {
     crrHp -= amount;
     if (crrHp < 0) crrHp = 0;
+}
+
+string Pocketmon::typeName() {
+    const string T[] = {"노멀","불","물","풀","전기","얼음","격투","독","땅","에스퍼","벌레","바위","고스트","드래곤"};
+    return T[type];
 }
 
 string Pocketmon::getName() {
