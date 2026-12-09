@@ -19,6 +19,7 @@ private:
     string name;
     string art;
     vector<Skill> skills;
+    void updateSkills();
 
 public:
     void printHpBar();

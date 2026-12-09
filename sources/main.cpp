@@ -409,10 +409,16 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
 
                 // 상대 레벨이 나보다 높을수록 경험치를 더 준다
                 int gained = max(1, 10 + (toPocketmon.getLevel() - p1.getLevel()) * 3);
+                size_t skillsBefore = p1.getSkills().size();
                 bool leveledUp = p1.gainExp(gained);
                 show(p1, toPocketmon, p1.getName() + "은(는) 경험치 " + to_string(gained) + "을 얻었다!");
                 if (leveledUp)
+                {
                     show(p1, toPocketmon, p1.getName() + "의 레벨이 " + to_string(p1.getLevel()) + "(으)로 올랐다!");
+                    vector<Skill> now = p1.getSkills();
+                    for (size_t i = skillsBefore; i < now.size(); i++)
+                        show(p1, toPocketmon, p1.getName() + "은(는) " + now[i].name + "을(를) 배웠다!");
+                }
                 return;
             }
 
