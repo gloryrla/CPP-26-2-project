@@ -13,6 +13,7 @@ public:
     void addPocketmon(const Pocketmon& pocketmon);
     vector<Pocketmon>& getPocketmons();
     void printPocketmon();
+    void releasePocketmon(int idx);
 
 };
 

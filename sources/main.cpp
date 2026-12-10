@@ -144,7 +144,7 @@ int main()
             }
         }
 
-        cout << "이동할 명렁어 숫자를 입력하세요 1.상,하,좌,우 2. 가방: ";
+        cout << "이동할 명렁어(상,하,좌,우) 혹은 숫자를 입력하세요 1.상,하,좌,우 2. 가방: ";
         cin >> user_input;
 
 
@@ -177,6 +177,28 @@ int main()
             // 1. 포켓몬 리스트
             cout << "보유한 포켓몬" << endl;
             user.printPocketmon();
+
+            if (user.getPocketmons().size() == 1)
+            {
+                cout << "포켓몬이 1마리뿐이라 방생할 수 없습니다." << endl;
+            }
+            else
+            {
+                cout << "방생할 번호를 입력하세요 (0: 취소): ";
+                cin >> user_input;
+                int idx = atoi(user_input.c_str()) - 1; // 숫자가 아니면 0 -> idx -1 -> 취소
+                if (idx >= 0 && idx < (int)user.getPocketmons().size())
+                {
+                    string name = user.getPocketmons()[idx].getName();
+                    cout << "정말 " << name << "을(를) 방생할까요? 1.예 2.아니오: ";
+                    cin >> user_input;
+                    if (user_input == "1")
+                    {
+                        user.releasePocketmon(idx);
+                        cout << name << "을(를) 방생했다!" << endl;
+                    }
+                }
+            }
         }
         else
         {
