@@ -384,7 +384,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
     while (true)
     {
         drawBattle(p1, toPocketmon, p1.getName() + "은(는) 무엇을 할까?", true);
-        cout << "1. 싸운다 2. 몬스터볼 3. 도망친다: ";
+        cout << "1. 싸운다 2. 몬스터볼(" << user.getBalls() << "개) 3. 도망친다: ";
         cin >> user_input;
 
         if (user_input == "3")
@@ -395,6 +395,12 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
 
         if (user_input == "2")
         {
+            if (!user.useBall())
+            {
+                show(p1, toPocketmon, "몬스터볼이 없다!");
+                continue;
+            }
+
             // 포켓몬 포획
             for (int i = 0; i < 3; i++) // 볼 3번 깜빡임: 그림 → 멈춤 → 지움 → 멈춤
             {
