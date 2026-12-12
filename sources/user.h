@@ -17,6 +17,7 @@ public:
     void releasePocketmon(int idx);
     int getBalls() { return balls; }
     bool useBall() { if (balls <= 0) return false; balls--; return true; }
+    void addBall() { balls++; }
 
 };
 

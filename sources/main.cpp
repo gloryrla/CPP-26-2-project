@@ -195,7 +195,8 @@ int main()
                     if (user_input == "1")
                     {
                         user.releasePocketmon(idx);
-                        cout << name << "을(를) 방생했다!" << endl;
+                        user.addBall();
+                        cout << name << "을(를) 방생했다! 몬스터볼을 1개 얻었다. (" << user.getBalls() << "개)" << endl;
                     }
                 }
             }
