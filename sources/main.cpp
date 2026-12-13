@@ -457,7 +457,25 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, toPocketmon.calcDamage(s, p1), p1, toPocketmon.effect(p1)))
             {
                 show(p1, toPocketmon, p1.getName() + "이(가) 쓰러졌다...");
-                return;
+
+                vector<Pocketmon> &list = user.getPocketmons();
+                int next = -1;
+                for (int i = 1; i < (int)list.size(); i++) // 순차 탐색
+                    if (list[i].getHp() > 0)
+                    {
+                        next = i;
+                        break;
+                    }
+
+                if (next == -1) // 전부 HP 0
+                {
+                    show(p1, toPocketmon, "눈앞이 깜깜해졌다...");
+                    return;
+                }
+
+                swap(list[0], list[next]); // p1이 list[0] 참조라서 새 포켓몬을 가리킴
+                skills = p1.getSkills();
+                show(p1, toPocketmon, "가라! " + p1.getName() + "!");
             }
         }
     }
