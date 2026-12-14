@@ -187,9 +187,9 @@ int main()
                 cout << "방생할 번호를 입력하세요 (0: 취소): ";
                 cin >> user_input;
                 int idx = atoi(user_input.c_str()) - 1; // 숫자가 아니면 0 -> idx -1 -> 취소
-                if (idx >= 0 && idx < (int)user.getPocketmons().size())
+                try
                 {
-                    string name = user.getPocketmons()[idx].getName();
+                    string name = user.getPocketmons().at(idx).getName(); // 범위 밖이면 out_of_range
                     cout << "정말 " << name << "을(를) 방생할까요? 1.예 2.아니오: ";
                     cin >> user_input;
                     if (user_input == "1")
@@ -198,6 +198,10 @@ int main()
                         user.addBall();
                         cout << name << "을(를) 방생했다! 몬스터볼을 1개 얻었다. (" << user.getBalls() << "개)" << endl;
                     }
+                }
+                catch (const out_of_range &)
+                {
+                    cout << "잘못된 번호입니다. 방생을 취소합니다." << endl;
                 }
             }
         }
