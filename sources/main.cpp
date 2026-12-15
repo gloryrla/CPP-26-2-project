@@ -108,9 +108,25 @@ int main()
 
     int py = 1, px = 1; // 플레이어 시작 좌표
     bool isMove = true;
-    printMap(map, py, px);
     srand(time(0));
     User user;
+
+    // 난이도 설정: 챔피언 포켓몬의 레벨을 정함
+    string difficulty = "";
+    while (difficulty != "1" && difficulty != "2" && difficulty != "3")
+    {
+        cout << "난이도를 고르세요 1.쉬움 2.보통 3.어려움: ";
+        cin >> difficulty;
+    }
+    if (difficulty == "1")
+        user.setChampionLevel(10);
+    else if (difficulty == "2")
+        user.setChampionLevel(20);
+    else
+        user.setChampionLevel(30);
+    cout << "챔피언의 레벨은 " << user.getChampionLevel() << "입니다." << endl;
+
+    printMap(map, py, px);
 
     // 게임 시작
     while (1)
@@ -176,6 +192,7 @@ int main()
         {
             // 1. 포켓몬 리스트
             cout << "보유한 포켓몬" << endl;
+            cout << "챔피언 레벨: " << user.getChampionLevel() << endl;
             user.printPocketmon();
 
             if (user.getPocketmons().size() == 1)
