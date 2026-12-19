@@ -205,8 +205,7 @@ string Pocketmon::getName() {
 //Hp가 적을 수록 잘잡힘
 bool Pocketmon::tryCatch() {
     int chance = (maxHp - crrHp) * 100 / maxHp + 10;
-    // return rand() % 100 < chance; 
-    return true; //테스트용
+    return rand() % 100 < chance;
 
 }
 

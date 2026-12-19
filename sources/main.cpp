@@ -420,13 +420,43 @@ bool pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
     while (true)
     {
         drawBattle(p1, toPocketmon, p1.getName() + "은(는) 무엇을 할까?", true);
-        cout << "1. 싸운다 2. 몬스터볼(" << user.getBalls() << "개) 3. 도망친다: ";
+        cout << "1. 싸운다 2. 몬스터볼(" << user.getBalls() << "개) 3. 도망친다 4. 교체: ";
         cin >> user_input;
 
         // 챔피언전은 도망/포획 불가
         if (isChampion && (user_input == "2" || user_input == "3"))
         {
             show(p1, toPocketmon, "챔피언과의 승부에서는 피할 수 없다!");
+            continue;
+        }
+
+        // 포켓몬 교체 (턴은 쓰지 않음)
+        if (user_input == "4")
+        {
+            vector<Pocketmon> &list = user.getPocketmons();
+            drawBattle(p1, toPocketmon, "누구로 교체할까?");
+            user.printPocketmon();
+            cout << "교체할 번호를 입력하세요: ";
+            cin >> user_input;
+            int idx = atoi(user_input.c_str()) - 1;
+            try
+            {
+                if (idx == 0)
+                    show(p1, toPocketmon, "이미 싸우고 있다!");
+                else if (list.at(idx).getHp() <= 0)
+                    show(p1, toPocketmon, "쓰러져서 싸울 수 없다!");
+                else
+                {
+                    string before = p1.getName();
+                    swap(list[0], list[idx]); // p1이 list[0] 참조라서 새 포켓몬을 가리킴
+                    skills = p1.getSkills();
+                    show(p1, toPocketmon, "돌아와, " + before + "! 가라! " + p1.getName() + "!");
+                }
+            }
+            catch (const out_of_range &)
+            {
+                show(p1, toPocketmon, "잘못된 번호입니다.");
+            }
             continue;
         }
 
@@ -459,6 +489,7 @@ bool pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
                 user.addPocketmon(toPocketmon); 
                 return false;
             } 
+            show(p1, toPocketmon, "아깝다! " + toPocketmon.getName() + "이(가) 몬스터볼에서 빠져나왔다!");
 
             
         }
