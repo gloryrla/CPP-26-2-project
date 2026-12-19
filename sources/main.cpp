@@ -84,7 +84,7 @@ void moveDown(vector<vector<int>> map, int &px, int &py);
 void moveLeft(vector<vector<int>> map, int &px, int &py);
 void moveRight(vector<vector<int>> map, int &px, int &py);
 void printMap(const vector<vector<int>> &map, int playerY, int playerX);
-void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon &toPocketmon);
+bool pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon &toPocketmon, bool isChampion = false);
 void checkGrass(User &user, vector<vector<int>> map, int px, int py);
 void drawBattle(Pocketmon &me, Pocketmon &enemy, const string &msg, bool typing = false, Pocketmon *hidden = nullptr);
 
@@ -160,7 +160,7 @@ int main()
             }
         }
 
-        cout << "이동할 명렁어(상,하,좌,우) 혹은 숫자를 입력하세요 1.상,하,좌,우 2. 가방: ";
+        cout << "이동할 명렁어(상,하,좌,우) 혹은 숫자를 입력하세요 1.상,하,좌,우 2. 가방 3. 챔피언 도전: ";
         cin >> user_input;
 
 
@@ -221,6 +221,19 @@ int main()
                     cout << "잘못된 번호입니다. 방생을 취소합니다." << endl;
                 }
             }
+        }
+        else if (user_input == "3")
+        {
+            // 챔피언: 강한 포켓몬 후보 중 랜덤, 레벨은 난이도로 정함
+            const int CHAMPION_POOL[] = {3, 6, 9, 65, 94, 130, 143, 149, 150};
+            Pocketmon champ(CHAMPION_POOL[rand() % 9]);
+            champ.setLevel(user.getChampionLevel());
+            if (pocketmonBattle(user, user.getPocketmons()[0], user.getPocketmons()[0].getSkills(), champ, true))
+            {
+                cout << "챔피언을 이겼다! 게임 클리어!" << endl;
+                return 0;
+            }
+            printMap(map, py, px); // 지면 맵으로 돌아옴
         }
         else
         {
@@ -398,10 +411,11 @@ bool attack(Pocketmon &p1, Pocketmon &toPocketmon, const string &who, Skill s, i
     return target.getHp() > 0;
 }
 
-void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon &toPocketmon)
+bool pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon &toPocketmon, bool isChampion)
 {
     string user_input = "";
-    show(p1, toPocketmon, "야생의 " + toPocketmon.getName() + "이(가) 나타났다!");
+    string who = isChampion ? "챔피언 " : "야생의 ";
+    show(p1, toPocketmon, who + toPocketmon.getName() + "이(가) 나타났다!");
 
     while (true)
     {
@@ -409,10 +423,17 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
         cout << "1. 싸운다 2. 몬스터볼(" << user.getBalls() << "개) 3. 도망친다: ";
         cin >> user_input;
 
+        // 챔피언전은 도망/포획 불가
+        if (isChampion && (user_input == "2" || user_input == "3"))
+        {
+            show(p1, toPocketmon, "챔피언과의 승부에서는 피할 수 없다!");
+            continue;
+        }
+
         if (user_input == "3")
         {
             show(p1, toPocketmon, "무사히 도망쳤다!");
-            return;
+            return false;
         }
 
         if (user_input == "2")
@@ -436,7 +457,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             if (toPocketmon.tryCatch()) {
                 show(p1, toPocketmon, "신난다! " + toPocketmon.getName() + "을(를) 붙잡았다!");
                 user.addPocketmon(toPocketmon); 
-                return;
+                return false;
             } 
 
             
@@ -455,7 +476,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
             // 내 턴
             if (!attack(p1, toPocketmon, p1.getName(), skills[idx], p1.calcDamage(skills[idx], toPocketmon), toPocketmon, p1.effect(toPocketmon)))
             {
-                show(p1, toPocketmon, "야생의 " + toPocketmon.getName() + "을(를) 쓰러트렸다!");
+                show(p1, toPocketmon, who + toPocketmon.getName() + "을(를) 쓰러트렸다!");
 
                 // 상대 레벨이 나보다 높을수록 경험치를 더 준다
                 int gained = max(1, 10 + (toPocketmon.getLevel() - p1.getLevel()) * 3);
@@ -469,13 +490,13 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
                     for (size_t i = skillsBefore; i < now.size(); i++)
                         show(p1, toPocketmon, p1.getName() + "은(는) " + now[i].name + "을(를) 배웠다!");
                 }
-                return;
+                return true;
             }
 
             // 적 턴: 적 자신의 스킬 중 하나
             vector<Skill> enemySkills = toPocketmon.getSkills();
             Skill s = enemySkills[rand() % enemySkills.size()];
-            if (!attack(p1, toPocketmon, "야생 " + toPocketmon.getName(), s, toPocketmon.calcDamage(s, p1), p1, toPocketmon.effect(p1)))
+            if (!attack(p1, toPocketmon, (isChampion ? "챔피언 " : "야생 ") + toPocketmon.getName(), s, toPocketmon.calcDamage(s, p1), p1, toPocketmon.effect(p1)))
             {
                 show(p1, toPocketmon, p1.getName() + "이(가) 쓰러졌다...");
 
@@ -491,7 +512,7 @@ void pocketmonBattle(User &user, Pocketmon &p1, vector<Skill> skills, Pocketmon 
                 if (next == -1) // 전부 HP 0
                 {
                     show(p1, toPocketmon, "눈앞이 깜깜해졌다...");
-                    return;
+                    return false;
                 }
 
                 swap(list[0], list[next]); // p1이 list[0] 참조라서 새 포켓몬을 가리킴
