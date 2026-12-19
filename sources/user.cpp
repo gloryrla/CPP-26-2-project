@@ -15,8 +15,7 @@ vector<Pocketmon>& User::getPocketmons()
 void User::printPocketmon()
 {
     for (size_t i = 0; i < pocketmons.size(); i++){
-        cout << i + 1 << ". ";
-        pocketmons[i].printPocketInfo();
+        cout << i + 1 << ". " << pocketmons[i] << endl;
     }
 }
 

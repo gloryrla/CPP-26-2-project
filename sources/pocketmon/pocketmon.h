@@ -46,4 +46,5 @@ public:
     bool gainExp(int amount);
     int getLevel();
     void setLevel(int amount);
+    friend ostream& operator<<(ostream& os, Pocketmon& p); // 한 줄 요약 출력
 };

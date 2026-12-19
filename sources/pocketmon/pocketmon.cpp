@@ -126,6 +126,12 @@ void Pocketmon::printPocketInfo() {
     cout << art;
 }
 
+// 가방 목록용 한 줄 요약: 이름 [타입] Lv.N HP 현재/최대
+ostream& operator<<(ostream& os, Pocketmon& p) {
+    os << p.name << " [" << p.typeName() << "] Lv." << p.level << " HP " << p.crrHp << "/" << p.maxHp;
+    return os;
+}
+
 void Pocketmon::printHpBar() {
     int width = 20;
     if (crrHp < 0) crrHp = 0;
